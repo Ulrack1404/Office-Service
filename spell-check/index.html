@@ -617,297 +617,433 @@
 			// ЭВРИСТИЧЕСКОЕ СКЛОНЕНИЕ (ЕД. Ч. + МН. Ч.)
 			// =============================================================
 			function declineByHeuristic(word) {
-				if (!word || word.trim() === '') return null;
-				const w = word.trim().toLowerCase();
-
-				if (declensionExceptions[w]) {
-					return declensionExceptions[w];
-				}
-
-				const forms = [];
-				const lastChar = w.slice(-1);
-				const secondLast = w.length > 1 ? w.slice(-2, -1) : '';
-
-				// --- ОПРЕДЕЛЯЕМ, ПРИЛАГАТЕЛЬНОЕ ЛИ ЭТО ---
-				let isAdjective = false;
-				const adjEndings = ['ый', 'ий', 'ой', 'ое', 'ая', 'яя', 'ые', 'ие', 'ее'];
-				for (const ending of adjEndings) {
-					if (w.endsWith(ending)) {
-						isAdjective = true;
-						break;
-					}
-				}
-
-				// --- ЕДИНСТВЕННОЕ ЧИСЛО (СУЩЕСТВИТЕЛЬНЫЕ) ---
-				let nominative = w;
-				let genitive = '';
-				let dative = '';
-				let accusative = '';
-				let instrumental = '';
-				let prepositional = '';
-
-				if (!isAdjective) {
-					// Существительные: родительный падеж
-					const gkhzhshch = ['г', 'к', 'х', 'ж', 'ш', 'ч', 'щ'];
-					if (lastChar === 'а' || lastChar === 'я') {
-						const beforeLast = w.slice(-2, -1);
-						if (gkhzhshch.includes(beforeLast)) {
-							genitive = w.slice(0, -1) + 'и';
-						} else {
-							genitive = w.slice(0, -1) + 'ы';
-						}
-						if (lastChar === 'я') genitive = w.slice(0, -1) + 'и';
-					} else if (lastChar === 'ь') {
-						if (secondLast === 'л' || secondLast === 'н' || secondLast === 'р' || secondLast === 'т') {
-							genitive = w.slice(0, -1) + 'я';
-						} else {
-							genitive = w.slice(0, -1) + 'и';
-						}
-					} else if (lastChar === 'о' || lastChar === 'е') {
-						genitive = w.slice(0, -1) + 'а';
-						if (lastChar === 'е') genitive = w.slice(0, -1) + 'я';
-					} else if (lastChar === 'й') {
-						genitive = w.slice(0, -1) + 'я';
-					} else if (lastChar === 'и' || lastChar === 'ы') {
-						genitive = w;
-					} else {
-						genitive = w + 'а';
-					}
-
-					// Дательный падеж
-					if (lastChar === 'а' || lastChar === 'я') {
-						dative = w.slice(0, -1) + 'е';
-						if (lastChar === 'я') dative = w.slice(0, -1) + 'е';
-					} else if (lastChar === 'ь') {
-						dative = w.slice(0, -1) + 'ю';
-					} else if (lastChar === 'о' || lastChar === 'е') {
-						dative = w.slice(0, -1) + 'у';
-						if (lastChar === 'е') dative = w.slice(0, -1) + 'ю';
-					} else if (lastChar === 'й') {
-						dative = w.slice(0, -1) + 'ю';
-					} else {
-						dative = w + 'у';
-					}
-
-					// Винительный падеж
-					if (lastChar === 'а' || lastChar === 'я') {
-						accusative = w.slice(0, -1) + 'у';
-						if (lastChar === 'я') accusative = w.slice(0, -1) + 'ю';
-					} else if (lastChar === 'ь') {
-						accusative = w;
-					} else if (lastChar === 'о' || lastChar === 'е') {
-						accusative = w;
-					} else {
-						accusative = w;
-					}
-
-					// Творительный падеж
-					if (lastChar === 'а' || lastChar === 'я') {
-						instrumental = w.slice(0, -1) + 'ой';
-						if (lastChar === 'я') instrumental = w.slice(0, -1) + 'ей';
-					} else if (lastChar === 'ь') {
-						instrumental = w.slice(0, -1) + 'ем';
-					} else if (lastChar === 'о' || lastChar === 'е') {
-						instrumental = w.slice(0, -1) + 'ом';
-						if (lastChar === 'е') instrumental = w.slice(0, -1) + 'ем';
-					} else if (lastChar === 'й') {
-						instrumental = w.slice(0, -1) + 'ем';
-					} else {
-						instrumental = w + 'ом';
-					}
-
-					// Предложный падеж
-					if (lastChar === 'а' || lastChar === 'я') {
-						prepositional = w.slice(0, -1) + 'е';
-						if (lastChar === 'я') prepositional = w.slice(0, -1) + 'е';
-					} else if (lastChar === 'ь') {
-						prepositional = w.slice(0, -1) + 'е';
-					} else if (lastChar === 'о' || lastChar === 'е') {
-						prepositional = w.slice(0, -1) + 'е';
-						if (lastChar === 'е') prepositional = w.slice(0, -1) + 'е';
-					} else if (lastChar === 'й') {
-						prepositional = w.slice(0, -1) + 'е';
-					} else {
-						prepositional = w + 'е';
-					}
-				}
-
-				// --- ЕДИНСТВЕННОЕ ЧИСЛО (ПРИЛАГАТЕЛЬНЫЕ) ---
-				if (isAdjective) {
-					nominative = w;
-
-					if (w.endsWith('ый') || w.endsWith('ой')) {
-						genitive = w.slice(0, -2) + 'ого';
-						dative = w.slice(0, -2) + 'ому';
-						accusative = w.slice(0, -2) + 'ый';
-						instrumental = w.slice(0, -2) + 'ым';
-						prepositional = w.slice(0, -2) + 'ом';
-					} else if (w.endsWith('ий')) {
-						genitive = w.slice(0, -2) + 'его';
-						dative = w.slice(0, -2) + 'ему';
-						accusative = w.slice(0, -2) + 'ий';
-						instrumental = w.slice(0, -2) + 'им';
-						prepositional = w.slice(0, -2) + 'ем';
-					} else if (w.endsWith('ое')) {
-						genitive = w.slice(0, -2) + 'ого';
-						dative = w.slice(0, -2) + 'ому';
-						accusative = w.slice(0, -2) + 'ое';
-						instrumental = w.slice(0, -2) + 'ым';
-						prepositional = w.slice(0, -2) + 'ом';
-					} else if (w.endsWith('ая')) {
-						genitive = w.slice(0, -2) + 'ой';
-						dative = w.slice(0, -2) + 'ой';
-						accusative = w.slice(0, -2) + 'ую';
-						instrumental = w.slice(0, -2) + 'ой';
-						prepositional = w.slice(0, -2) + 'ой';
-					} else if (w.endsWith('яя')) {
-						genitive = w.slice(0, -2) + 'ей';
-						dative = w.slice(0, -2) + 'ей';
-						accusative = w.slice(0, -2) + 'юю';
-						instrumental = w.slice(0, -2) + 'ей';
-						prepositional = w.slice(0, -2) + 'ей';
-					} else if (w.endsWith('ее')) {
-						genitive = w.slice(0, -2) + 'его';
-						dative = w.slice(0, -2) + 'ему';
-						accusative = w.slice(0, -2) + 'ее';
-						instrumental = w.slice(0, -2) + 'им';
-						prepositional = w.slice(0, -2) + 'ем';
-					} else {
-						genitive = w + 'ого';
-						dative = w + 'ому';
-						accusative = w;
-						instrumental = w + 'ым';
-						prepositional = w + 'ом';
-					}
-				}
-
-				// --- МНОЖЕСТВЕННОЕ ЧИСЛО (СУЩЕСТВИТЕЛЬНЫЕ) ---
-				let pluralNominative = '';
-				let pluralGenitive = '';
-				let pluralDative = '';
-				let pluralAccusative = '';
-				let pluralInstrumental = '';
-				let pluralPrepositional = '';
-
-				if (!isAdjective) {
-					const gkhzhshch = ['г', 'к', 'х', 'ж', 'ш', 'ч', 'щ'];
-					if (lastChar === 'а' || lastChar === 'я') {
-						const stem = w.slice(0, -1);
-						pluralNominative = stem + 'ы';
-						if (gkhzhshch.includes(stem.slice(-1))) {
-							pluralNominative = stem + 'и';
-						}
-						pluralGenitive = stem + '';
-						pluralDative = stem + 'ам';
-						pluralAccusative = stem + 'ы';
-						if (gkhzhshch.includes(stem.slice(-1))) {
-							pluralAccusative = stem + 'и';
-						}
-						pluralInstrumental = stem + 'ами';
-						pluralPrepositional = stem + 'ах';
-					} else if (lastChar === 'ь') {
-						const stem = w.slice(0, -1);
-						pluralNominative = stem + 'и';
-						pluralGenitive = stem + 'ей';
-						pluralDative = stem + 'ям';
-						pluralAccusative = stem + 'и';
-						pluralInstrumental = stem + 'ями';
-						pluralPrepositional = stem + 'ях';
-					} else if (lastChar === 'о' || lastChar === 'е') {
-						const stem = w.slice(0, -1);
-						pluralNominative = stem + 'а';
-						if (lastChar === 'е') pluralNominative = stem + 'я';
-						pluralGenitive = stem + '';
-						pluralDative = stem + 'ам';
-						pluralAccusative = stem + 'а';
-						if (lastChar === 'е') pluralAccusative = stem + 'я';
-						pluralInstrumental = stem + 'ами';
-						pluralPrepositional = stem + 'ах';
-					} else if (lastChar === 'й') {
-						const stem = w.slice(0, -1);
-						pluralNominative = stem + 'и';
-						pluralGenitive = stem + 'ев';
-						pluralDative = stem + 'ям';
-						pluralAccusative = stem + 'и';
-						pluralInstrumental = stem + 'ями';
-						pluralPrepositional = stem + 'ях';
-					} else {
-						pluralNominative = w + 'ы';
-						if (gkhzhshch.includes(w.slice(-1))) {
-							pluralNominative = w + 'и';
-						}
-						pluralGenitive = w + 'ов';
-						if (w === 'солдат' || w === 'сапог' || w === 'глаз') {
-							pluralGenitive = w + '';
-						}
-						pluralDative = w + 'ам';
-						pluralAccusative = w + 'ы';
-						if (gkhzhshch.includes(w.slice(-1))) {
-							pluralAccusative = w + 'и';
-						}
-						pluralInstrumental = w + 'ами';
-						pluralPrepositional = w + 'ах';
-					}
-				}
-
-				// --- МНОЖЕСТВЕННОЕ ЧИСЛО (ПРИЛАГАТЕЛЬНЫЕ) ---
-				if (isAdjective) {
-					if (w.endsWith('ый') || w.endsWith('ой')) {
-						pluralNominative = w.slice(0, -2) + 'ые';
-						pluralGenitive = w.slice(0, -2) + 'ых';
-						pluralDative = w.slice(0, -2) + 'ым';
-						pluralAccusative = w.slice(0, -2) + 'ые';
-						pluralInstrumental = w.slice(0, -2) + 'ыми';
-						pluralPrepositional = w.slice(0, -2) + 'ых';
-					} else if (w.endsWith('ий')) {
-						pluralNominative = w.slice(0, -2) + 'ие';
-						pluralGenitive = w.slice(0, -2) + 'их';
-						pluralDative = w.slice(0, -2) + 'им';
-						pluralAccusative = w.slice(0, -2) + 'ие';
-						pluralInstrumental = w.slice(0, -2) + 'ими';
-						pluralPrepositional = w.slice(0, -2) + 'их';
-					} else if (w.endsWith('ое')) {
-						pluralNominative = w.slice(0, -2) + 'ые';
-						pluralGenitive = w.slice(0, -2) + 'ых';
-						pluralDative = w.slice(0, -2) + 'ым';
-						pluralAccusative = w.slice(0, -2) + 'ые';
-						pluralInstrumental = w.slice(0, -2) + 'ыми';
-						pluralPrepositional = w.slice(0, -2) + 'ых';
-					} else if (w.endsWith('ая')) {
-						pluralNominative = w.slice(0, -2) + 'ые';
-						pluralGenitive = w.slice(0, -2) + 'ых';
-						pluralDative = w.slice(0, -2) + 'ым';
-						pluralAccusative = w.slice(0, -2) + 'ые';
-						pluralInstrumental = w.slice(0, -2) + 'ыми';
-						pluralPrepositional = w.slice(0, -2) + 'ых';
-					} else if (w.endsWith('яя')) {
-						pluralNominative = w.slice(0, -2) + 'ие';
-						pluralGenitive = w.slice(0, -2) + 'их';
-						pluralDative = w.slice(0, -2) + 'им';
-						pluralAccusative = w.slice(0, -2) + 'ие';
-						pluralInstrumental = w.slice(0, -2) + 'ими';
-						pluralPrepositional = w.slice(0, -2) + 'их';
-					} else if (w.endsWith('ее')) {
-						pluralNominative = w.slice(0, -2) + 'ие';
-						pluralGenitive = w.slice(0, -2) + 'их';
-						pluralDative = w.slice(0, -2) + 'им';
-						pluralAccusative = w.slice(0, -2) + 'ие';
-						pluralInstrumental = w.slice(0, -2) + 'ими';
-						pluralPrepositional = w.slice(0, -2) + 'их';
-					} else {
-						pluralNominative = w + 'е';
-						pluralGenitive = w + 'ых';
-						pluralDative = w + 'ым';
-						pluralAccusative = w + 'е';
-						pluralInstrumental = w + 'ыми';
-						pluralPrepositional = w + 'ых';
-					}
-				}
-
-				return [
-					nominative, genitive, dative, accusative, instrumental, prepositional,
-					pluralNominative, pluralGenitive, pluralDative, pluralAccusative, pluralInstrumental, pluralPrepositional
-				];
+			    if (!word || word.trim() === '') return null;
+			    const w = word.trim().toLowerCase();
+			
+			    if (declensionExceptions[w]) {
+			        return declensionExceptions[w];
+			    }
+			
+			    const forms = [];
+			    const lastChar = w.slice(-1);
+			    const secondLast = w.length > 1 ? w.slice(-2, -1) : '';
+			
+			    // --- ОПРЕДЕЛЯЕМ, ПРИЛАГАТЕЛЬНОЕ ЛИ ЭТО ---
+			    let isAdjective = false;
+			    const adjEndings = ['ый', 'ий', 'ой', 'ое', 'ая', 'яя', 'ые', 'ие', 'ее'];
+			    for (const ending of adjEndings) {
+			        if (w.endsWith(ending)) {
+			            isAdjective = true;
+			            break;
+			        }
+			    }
+			
+			    // --- ЕДИНСТВЕННОЕ ЧИСЛО (СУЩЕСТВИТЕЛЬНЫЕ) ---
+			    let nominative = w;
+			    let genitive = '';
+			    let dative = '';
+			    let accusative = '';
+			    let instrumental = '';
+			    let prepositional = '';
+			
+			    if (!isAdjective) {
+			        // Существительные: родительный падеж
+			        const gkhzhshch = ['г', 'к', 'х', 'ж', 'ш', 'ч', 'щ'];
+			        if (lastChar === 'а' || lastChar === 'я') {
+			            const beforeLast = w.slice(-2, -1);
+			            if (gkhzhshch.includes(beforeLast)) {
+			                genitive = w.slice(0, -1) + 'и';
+			            } else {
+			                genitive = w.slice(0, -1) + 'ы';
+			            }
+			            if (lastChar === 'я') genitive = w.slice(0, -1) + 'и';
+			        } else if (lastChar === 'ь') {
+			            if (secondLast === 'л' || secondLast === 'н' || secondLast === 'р' || secondLast === 'т') {
+			                genitive = w.slice(0, -1) + 'я';
+			            } else {
+			                genitive = w.slice(0, -1) + 'и';
+			            }
+			        } else if (lastChar === 'о' || lastChar === 'е') {
+			            genitive = w.slice(0, -1) + 'а';
+			            if (lastChar === 'е') genitive = w.slice(0, -1) + 'я';
+			        } else if (lastChar === 'й') {
+			            genitive = w.slice(0, -1) + 'я';
+			        } else if (lastChar === 'и' || lastChar === 'ы') {
+			            genitive = w;
+			        } else {
+			            genitive = w + 'а';
+			        }
+			
+			        // Дательный падеж
+			        if (lastChar === 'а' || lastChar === 'я') {
+			            dative = w.slice(0, -1) + 'е';
+			            if (lastChar === 'я') dative = w.slice(0, -1) + 'е';
+			        } else if (lastChar === 'ь') {
+			            dative = w.slice(0, -1) + 'ю';
+			        } else if (lastChar === 'о' || lastChar === 'е') {
+			            dative = w.slice(0, -1) + 'у';
+			            if (lastChar === 'е') dative = w.slice(0, -1) + 'ю';
+			        } else if (lastChar === 'й') {
+			            dative = w.slice(0, -1) + 'ю';
+			        } else {
+			            dative = w + 'у';
+			        }
+			
+			        // Винительный падеж
+			        if (lastChar === 'а' || lastChar === 'я') {
+			            accusative = w.slice(0, -1) + 'у';
+			            if (lastChar === 'я') accusative = w.slice(0, -1) + 'ю';
+			        } else if (lastChar === 'ь') {
+			            accusative = w;
+			        } else if (lastChar === 'о' || lastChar === 'е') {
+			            accusative = w;
+			        } else {
+			            accusative = w;
+			        }
+			
+			        // Творительный падеж
+			        if (lastChar === 'а' || lastChar === 'я') {
+			            instrumental = w.slice(0, -1) + 'ой';
+			            if (lastChar === 'я') instrumental = w.slice(0, -1) + 'ей';
+			        } else if (lastChar === 'ь') {
+			            instrumental = w.slice(0, -1) + 'ем';
+			        } else if (lastChar === 'о' || lastChar === 'е') {
+			            instrumental = w.slice(0, -1) + 'ом';
+			            if (lastChar === 'е') instrumental = w.slice(0, -1) + 'ем';
+			        } else if (lastChar === 'й') {
+			            instrumental = w.slice(0, -1) + 'ем';
+			        } else {
+			            instrumental = w + 'ом';
+			        }
+			
+			        // Предложный падеж
+			        if (lastChar === 'а' || lastChar === 'я') {
+			            prepositional = w.slice(0, -1) + 'е';
+			            if (lastChar === 'я') prepositional = w.slice(0, -1) + 'е';
+			        } else if (lastChar === 'ь') {
+			            prepositional = w.slice(0, -1) + 'е';
+			        } else if (lastChar === 'о' || lastChar === 'е') {
+			            prepositional = w.slice(0, -1) + 'е';
+			            if (lastChar === 'е') prepositional = w.slice(0, -1) + 'е';
+			        } else if (lastChar === 'й') {
+			            prepositional = w.slice(0, -1) + 'е';
+			        } else {
+			            prepositional = w + 'е';
+			        }
+			    }
+			
+			    // --- ЕДИНСТВЕННОЕ ЧИСЛО (ПРИЛАГАТЕЛЬНЫЕ) ---
+			    if (isAdjective) {
+			        nominative = w;
+			
+			        // Мужской род (именительный падеж)
+			        if (w.endsWith('ый') || w.endsWith('ой')) {
+			            // Родительный
+			            genitive = w.slice(0, -2) + 'ого';
+			            // Дательный
+			            dative = w.slice(0, -2) + 'ому';
+			            // Винительный (одушевленный/неодушевленный - для простоты оставляем как есть)
+			            accusative = w.slice(0, -2) + 'ый';
+			            // Творительный
+			            instrumental = w.slice(0, -2) + 'ым';
+			            // Предложный
+			            prepositional = w.slice(0, -2) + 'ом';
+			            
+			            // Женский род (именительный)
+			            const feminine = w.slice(0, -2) + 'ая';
+			            // Средний род (именительный)
+			            const neuter = w.slice(0, -2) + 'ое';
+			            
+			            // Добавляем все формы женского рода
+			            forms.push(feminine); // именительный
+			            forms.push(w.slice(0, -2) + 'ой'); // родительный
+			            forms.push(w.slice(0, -2) + 'ой'); // дательный
+			            forms.push(w.slice(0, -2) + 'ую'); // винительный
+			            forms.push(w.slice(0, -2) + 'ой'); // творительный
+			            forms.push(w.slice(0, -2) + 'ой'); // предложный
+			            
+			            // Добавляем все формы среднего рода
+			            forms.push(neuter); // именительный
+			            forms.push(w.slice(0, -2) + 'ого'); // родительный
+			            forms.push(w.slice(0, -2) + 'ому'); // дательный
+			            forms.push(neuter); // винительный
+			            forms.push(w.slice(0, -2) + 'ым'); // творительный
+			            forms.push(w.slice(0, -2) + 'ом'); // предложный
+			            
+			        } else if (w.endsWith('ий')) {
+			            // Мужской род
+			            genitive = w.slice(0, -2) + 'его';
+			            dative = w.slice(0, -2) + 'ему';
+			            accusative = w.slice(0, -2) + 'ий';
+			            instrumental = w.slice(0, -2) + 'им';
+			            prepositional = w.slice(0, -2) + 'ем';
+			            
+			            // Женский род
+			            const feminine = w.slice(0, -2) + 'яя';
+			            forms.push(feminine);
+			            forms.push(w.slice(0, -2) + 'ей');
+			            forms.push(w.slice(0, -2) + 'ей');
+			            forms.push(w.slice(0, -2) + 'юю');
+			            forms.push(w.slice(0, -2) + 'ей');
+			            forms.push(w.slice(0, -2) + 'ей');
+			            
+			            // Средний род
+			            const neuter = w.slice(0, -2) + 'ее';
+			            forms.push(neuter);
+			            forms.push(w.slice(0, -2) + 'его');
+			            forms.push(w.slice(0, -2) + 'ему');
+			            forms.push(neuter);
+			            forms.push(w.slice(0, -2) + 'им');
+			            forms.push(w.slice(0, -2) + 'ем');
+			            
+			        } else if (w.endsWith('ое')) {
+			            // Средний род
+			            genitive = w.slice(0, -2) + 'ого';
+			            dative = w.slice(0, -2) + 'ому';
+			            accusative = w.slice(0, -2) + 'ое';
+			            instrumental = w.slice(0, -2) + 'ым';
+			            prepositional = w.slice(0, -2) + 'ом';
+			            
+			            // Мужской род
+			            const masculine = w.slice(0, -2) + 'ый';
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'ого');
+			            forms.push(w.slice(0, -2) + 'ому');
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'ым');
+			            forms.push(w.slice(0, -2) + 'ом');
+			            
+			            // Женский род
+			            const feminine = w.slice(0, -2) + 'ая';
+			            forms.push(feminine);
+			            forms.push(w.slice(0, -2) + 'ой');
+			            forms.push(w.slice(0, -2) + 'ой');
+			            forms.push(w.slice(0, -2) + 'ую');
+			            forms.push(w.slice(0, -2) + 'ой');
+			            forms.push(w.slice(0, -2) + 'ой');
+			            
+			        } else if (w.endsWith('ая')) {
+			            // Женский род
+			            genitive = w.slice(0, -2) + 'ой';
+			            dative = w.slice(0, -2) + 'ой';
+			            accusative = w.slice(0, -2) + 'ую';
+			            instrumental = w.slice(0, -2) + 'ой';
+			            prepositional = w.slice(0, -2) + 'ой';
+			            
+			            // Мужской род
+			            const masculine = w.slice(0, -2) + 'ый';
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'ого');
+			            forms.push(w.slice(0, -2) + 'ому');
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'ым');
+			            forms.push(w.slice(0, -2) + 'ом');
+			            
+			            // Средний род
+			            const neuter = w.slice(0, -2) + 'ое';
+			            forms.push(neuter);
+			            forms.push(w.slice(0, -2) + 'ого');
+			            forms.push(w.slice(0, -2) + 'ому');
+			            forms.push(neuter);
+			            forms.push(w.slice(0, -2) + 'ым');
+			            forms.push(w.slice(0, -2) + 'ом');
+			            
+			        } else if (w.endsWith('яя')) {
+			            // Женский род (мягкий вариант)
+			            genitive = w.slice(0, -2) + 'ей';
+			            dative = w.slice(0, -2) + 'ей';
+			            accusative = w.slice(0, -2) + 'юю';
+			            instrumental = w.slice(0, -2) + 'ей';
+			            prepositional = w.slice(0, -2) + 'ей';
+			            
+			            // Мужской род
+			            const masculine = w.slice(0, -2) + 'ий';
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'его');
+			            forms.push(w.slice(0, -2) + 'ему');
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'им');
+			            forms.push(w.slice(0, -2) + 'ем');
+			            
+			            // Средний род
+			            const neuter = w.slice(0, -2) + 'ее';
+			            forms.push(neuter);
+			            forms.push(w.slice(0, -2) + 'его');
+			            forms.push(w.slice(0, -2) + 'ему');
+			            forms.push(neuter);
+			            forms.push(w.slice(0, -2) + 'им');
+			            forms.push(w.slice(0, -2) + 'ем');
+			            
+			        } else if (w.endsWith('ее')) {
+			            // Средний род (мягкий вариант)
+			            genitive = w.slice(0, -2) + 'его';
+			            dative = w.slice(0, -2) + 'ему';
+			            accusative = w.slice(0, -2) + 'ее';
+			            instrumental = w.slice(0, -2) + 'им';
+			            prepositional = w.slice(0, -2) + 'ем';
+			            
+			            // Мужской род
+			            const masculine = w.slice(0, -2) + 'ий';
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'его');
+			            forms.push(w.slice(0, -2) + 'ему');
+			            forms.push(masculine);
+			            forms.push(w.slice(0, -2) + 'им');
+			            forms.push(w.slice(0, -2) + 'ем');
+			            
+			            // Женский род
+			            const feminine = w.slice(0, -2) + 'яя';
+			            forms.push(feminine);
+			            forms.push(w.slice(0, -2) + 'ей');
+			            forms.push(w.slice(0, -2) + 'ей');
+			            forms.push(w.slice(0, -2) + 'юю');
+			            forms.push(w.slice(0, -2) + 'ей');
+			            forms.push(w.slice(0, -2) + 'ей');
+			        } else {
+			            // fallback
+			            genitive = w + 'ого';
+			            dative = w + 'ому';
+			            accusative = w;
+			            instrumental = w + 'ым';
+			            prepositional = w + 'ом';
+			        }
+			    }
+			
+			    // --- МНОЖЕСТВЕННОЕ ЧИСЛО ---
+			    let pluralNominative = '';
+			    let pluralGenitive = '';
+			    let pluralDative = '';
+			    let pluralAccusative = '';
+			    let pluralInstrumental = '';
+			    let pluralPrepositional = '';
+			
+			    if (!isAdjective) {
+			        // Существительные во множественном числе
+			        const gkhzhshch = ['г', 'к', 'х', 'ж', 'ш', 'ч', 'щ'];
+			        if (lastChar === 'а' || lastChar === 'я') {
+			            const stem = w.slice(0, -1);
+			            pluralNominative = stem + 'ы';
+			            if (gkhzhshch.includes(stem.slice(-1))) {
+			                pluralNominative = stem + 'и';
+			            }
+			            pluralGenitive = stem + '';
+			            pluralDative = stem + 'ам';
+			            pluralAccusative = stem + 'ы';
+			            if (gkhzhshch.includes(stem.slice(-1))) {
+			                pluralAccusative = stem + 'и';
+			            }
+			            pluralInstrumental = stem + 'ами';
+			            pluralPrepositional = stem + 'ах';
+			        } else if (lastChar === 'ь') {
+			            const stem = w.slice(0, -1);
+			            pluralNominative = stem + 'и';
+			            pluralGenitive = stem + 'ей';
+			            pluralDative = stem + 'ям';
+			            pluralAccusative = stem + 'и';
+			            pluralInstrumental = stem + 'ями';
+			            pluralPrepositional = stem + 'ях';
+			        } else if (lastChar === 'о' || lastChar === 'е') {
+			            const stem = w.slice(0, -1);
+			            pluralNominative = stem + 'а';
+			            if (lastChar === 'е') pluralNominative = stem + 'я';
+			            pluralGenitive = stem + '';
+			            pluralDative = stem + 'ам';
+			            pluralAccusative = stem + 'а';
+			            if (lastChar === 'е') pluralAccusative = stem + 'я';
+			            pluralInstrumental = stem + 'ами';
+			            pluralPrepositional = stem + 'ах';
+			        } else if (lastChar === 'й') {
+			            const stem = w.slice(0, -1);
+			            pluralNominative = stem + 'и';
+			            pluralGenitive = stem + 'ев';
+			            pluralDative = stem + 'ям';
+			            pluralAccusative = stem + 'и';
+			            pluralInstrumental = stem + 'ями';
+			            pluralPrepositional = stem + 'ях';
+			        } else {
+			            pluralNominative = w + 'ы';
+			            if (gkhzhshch.includes(w.slice(-1))) {
+			                pluralNominative = w + 'и';
+			            }
+			            pluralGenitive = w + 'ов';
+			            if (w === 'солдат' || w === 'сапог' || w === 'глаз') {
+			                pluralGenitive = w + '';
+			            }
+			            pluralDative = w + 'ам';
+			            pluralAccusative = w + 'ы';
+			            if (gkhzhshch.includes(w.slice(-1))) {
+			                pluralAccusative = w + 'и';
+			            }
+			            pluralInstrumental = w + 'ами';
+			            pluralPrepositional = w + 'ах';
+			        }
+			    } else {
+			        // Прилагательные во множественном числе
+			        if (w.endsWith('ый') || w.endsWith('ой')) {
+			            pluralNominative = w.slice(0, -2) + 'ые';
+			            pluralGenitive = w.slice(0, -2) + 'ых';
+			            pluralDative = w.slice(0, -2) + 'ым';
+			            pluralAccusative = w.slice(0, -2) + 'ые';
+			            pluralInstrumental = w.slice(0, -2) + 'ыми';
+			            pluralPrepositional = w.slice(0, -2) + 'ых';
+			        } else if (w.endsWith('ий')) {
+			            pluralNominative = w.slice(0, -2) + 'ие';
+			            pluralGenitive = w.slice(0, -2) + 'их';
+			            pluralDative = w.slice(0, -2) + 'им';
+			            pluralAccusative = w.slice(0, -2) + 'ие';
+			            pluralInstrumental = w.slice(0, -2) + 'ими';
+			            pluralPrepositional = w.slice(0, -2) + 'их';
+			        } else if (w.endsWith('ое')) {
+			            pluralNominative = w.slice(0, -2) + 'ые';
+			            pluralGenitive = w.slice(0, -2) + 'ых';
+			            pluralDative = w.slice(0, -2) + 'ым';
+			            pluralAccusative = w.slice(0, -2) + 'ые';
+			            pluralInstrumental = w.slice(0, -2) + 'ыми';
+			            pluralPrepositional = w.slice(0, -2) + 'ых';
+			        } else if (w.endsWith('ая')) {
+			            pluralNominative = w.slice(0, -2) + 'ые';
+			            pluralGenitive = w.slice(0, -2) + 'ых';
+			            pluralDative = w.slice(0, -2) + 'ым';
+			            pluralAccusative = w.slice(0, -2) + 'ые';
+			            pluralInstrumental = w.slice(0, -2) + 'ыми';
+			            pluralPrepositional = w.slice(0, -2) + 'ых';
+			        } else if (w.endsWith('яя')) {
+			            pluralNominative = w.slice(0, -2) + 'ие';
+			            pluralGenitive = w.slice(0, -2) + 'их';
+			            pluralDative = w.slice(0, -2) + 'им';
+			            pluralAccusative = w.slice(0, -2) + 'ие';
+			            pluralInstrumental = w.slice(0, -2) + 'ими';
+			            pluralPrepositional = w.slice(0, -2) + 'их';
+			        } else if (w.endsWith('ее')) {
+			            pluralNominative = w.slice(0, -2) + 'ие';
+			            pluralGenitive = w.slice(0, -2) + 'их';
+			            pluralDative = w.slice(0, -2) + 'им';
+			            pluralAccusative = w.slice(0, -2) + 'ие';
+			            pluralInstrumental = w.slice(0, -2) + 'ими';
+			            pluralPrepositional = w.slice(0, -2) + 'их';
+			        } else {
+			            pluralNominative = w + 'е';
+			            pluralGenitive = w + 'ых';
+			            pluralDative = w + 'ым';
+			            pluralAccusative = w + 'е';
+			            pluralInstrumental = w + 'ыми';
+			            pluralPrepositional = w + 'ых';
+			        }
+			    }
+			
+			    // Формируем полный массив форм
+			    const result = [
+			        nominative, genitive, dative, accusative, instrumental, prepositional,
+			        pluralNominative, pluralGenitive, pluralDative, pluralAccusative, pluralInstrumental, pluralPrepositional
+			    ];
+			
+			    // Добавляем все формы, которые мы сгенерировали для прилагательных
+			    // (они уже добавлены в forms)
+			    if (isAdjective && forms.length > 0) {
+			        return [...result, ...forms];
+			    }
+			
+			    return result;
 			}
 
 			// =============================================================
