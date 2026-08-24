@@ -913,163 +913,104 @@
 			// =============================================================
 			// ПРОВЕРКА СЛОВА ВО ВСЕХ ФОРМАХ (ЕД. + МН. ЧИСЛО)
 			// =============================================================
+		
 			function checkWordInAllForms(word, dictionary) {
-				if (!word || word.length < 2) return false;
-
-				const lowerWord = word.toLowerCase();
-
-				// 1. Проверяем точное совпадение
-				if (dictionary.has(lowerWord)) return true;
-
-				// 2. Специальная проверка для слов на -ение, -ание, -оние
-				const specialEndings = ['ение', 'ание', 'оние', 'уние', 'ыние', 'иние'];
-				for (const ending of specialEndings) {
-					if (lowerWord.endsWith(ending)) {
-						if (dictionary.has(lowerWord)) return true;
-						const genitive = lowerWord.slice(0, -1) + 'я';
-						if (dictionary.has(genitive)) return true;
-						const dative = lowerWord.slice(0, -1) + 'ю';
-						if (dictionary.has(dative)) return true;
-						const instrumental = lowerWord.slice(0, -1) + 'ем';
-						if (dictionary.has(instrumental)) return true;
-						const prepositional = lowerWord.slice(0, -1) + 'и';
-						if (dictionary.has(prepositional)) return true;
-
-						// Множественное число
-						const pluralNominative = lowerWord.slice(0, -2) + 'ия';
-						if (dictionary.has(pluralNominative)) return true;
-						const pluralGenitive = lowerWord.slice(0, -2) + 'ий';
-						if (dictionary.has(pluralGenitive)) return true;
-						const pluralDative = lowerWord.slice(0, -2) + 'иям';
-						if (dictionary.has(pluralDative)) return true;
-						const pluralInstrumental = lowerWord.slice(0, -2) + 'иями';
-						if (dictionary.has(pluralInstrumental)) return true;
-						const pluralPrepositional = lowerWord.slice(0, -2) + 'иях';
-						if (dictionary.has(pluralPrepositional)) return true;
-					}
-				}
-
-				// 3. Проверка через эвристическое склонение
-				const prefix = lowerWord.slice(0, 4);
-				let count = 0;
-
-				for (const dictWord of dictionary) {
-					if (count > 5000) break;
-					count++;
-
-					if (dictWord.startsWith(prefix) || dictWord.startsWith(prefix.slice(0, 3))) {
-						if (dictWord.length < 3) continue;
-
-						const allForms = declineByHeuristic(dictWord);
-						if (allForms && allForms.includes(lowerWord)) {
-							return true;
-						}
-					}
-				}
-
-				// 4. Проверка для прилагательных во множественном числе
-				const adjPluralEndings = ['ые', 'ие', 'ых', 'им', 'ими'];
-				for (const ending of adjPluralEndings) {
-					if (lowerWord.endsWith(ending)) {
-						const base = lowerWord.slice(0, -ending.length);
-						const possibleForms = [
-							base + 'ый', base + 'ой', base + 'ий',
-							base + 'ая', base + 'яя', base + 'ое', base + 'ее'
-						];
-						for (const form of possibleForms) {
-							if (dictionary.has(form)) return true;
-						}
-					}
-				}
-
-				// 5. Проверка для кратких прилагательных
-				if (lowerWord.endsWith('ив') || lowerWord.endsWith('ов') || lowerWord.endsWith('ев')) {
-					const fullForm = lowerWord + 'ый';
-					if (dictionary.has(fullForm)) return true;
-				}
-				if (lowerWord.endsWith('ш')) {
-					const fullForm = lowerWord + 'ий';
-					if (dictionary.has(fullForm)) return true;
-				}
-				if (lowerWord.endsWith('н')) {
-					const fullForm = lowerWord + 'ый';
-					if (dictionary.has(fullForm)) return true;
-				}
-
-				// 6. Проверка через удаление падежных окончаний
-				const endings = ['а', 'я', 'у', 'ю', 'ом', 'ем', 'ой', 'ей', 'е', 'ы', 'и', 'ов', 'ев', 'ам', 'ям', 'ами', 'ями', 'ах', 'ях'];
-				for (const ending of endings) {
-					if (lowerWord.endsWith(ending)) {
-						const baseForm = lowerWord.slice(0, -ending.length);
-						if (dictionary.has(baseForm)) return true;
-						if (baseForm.endsWith('н')) {
-							const altForm = baseForm + 'ие';
-							if (dictionary.has(altForm)) return true;
-						}
-						if (baseForm.endsWith('л')) {
-							const altForm = baseForm + 'ло';
-							if (dictionary.has(altForm)) return true;
-						}
-						if (baseForm.endsWith('т')) {
-							const altForm = baseForm + 'то';
-							if (dictionary.has(altForm)) return true;
-						}
-						if (baseForm.endsWith('к')) {
-							const altForm = baseForm + 'ка';
-							if (dictionary.has(altForm)) return true;
-						}
-					}
-				}
-
-				// 7. Проверка для слов с чередованием
-				const alternations = [
-					{ from: 'г', to: 'ж' },
-					{ from: 'к', to: 'ч' },
-					{ from: 'х', to: 'ш' },
-				];
-				for (const alt of alternations) {
-					if (lowerWord.includes(alt.to)) {
-						const possibleBase = lowerWord.replace(new RegExp(alt.to, 'g'), alt.from);
-						if (dictionary.has(possibleBase)) return true;
-					}
-					if (lowerWord.includes(alt.from)) {
-						const possibleBase = lowerWord.replace(new RegExp(alt.from, 'g'), alt.to);
-						if (dictionary.has(possibleBase)) return true;
-					}
-				}
-
-				// 8. Проверка для деепричастий
-				const participleEndings = ['я', 'в', 'вши', 'вшись'];
-				for (const ending of participleEndings) {
-					if (lowerWord.endsWith(ending)) {
-						const base = lowerWord.slice(0, -ending.length);
-						const verbForms = [base + 'ть', base + 'ать', base + 'ять', base + 'еть', base + 'ить'];
-						for (const form of verbForms) {
-							if (dictionary.has(form)) return true;
-						}
-					}
-				}
-
-				// 9. Проверка для слов, оканчивающихся на -ия, -ья, -ие, -ье
-				const lemmaPatterns = [
-					{ suffix: 'ия', lemmas: ['ия', 'ья'] },
-					{ suffix: 'ья', lemmas: ['ия', 'ья'] },
-					{ suffix: 'ие', lemmas: ['ие', 'ье'] },
-					{ suffix: 'ье', lemmas: ['ие', 'ье'] },
-					{ suffix: 'ий', lemmas: ['ий', 'ый'] },
-					{ suffix: 'ый', lemmas: ['ий', 'ый'] },
-				];
-				for (const pattern of lemmaPatterns) {
-					if (lowerWord.endsWith(pattern.suffix)) {
-						const base = lowerWord.slice(0, -pattern.suffix.length);
-						for (const lemmaSuffix of pattern.lemmas) {
-							const lemma = base + lemmaSuffix;
-							if (dictionary.has(lemma)) return true;
-						}
-					}
-				}
-
-				return false;
+			    if (!word || word.length < 2) return false;
+			
+			    const lowerWord = word.toLowerCase();
+			
+			    // 1. Проверяем точное совпадение
+			    if (dictionary.has(lowerWord)) return true;
+			
+			    // 2. Проверяем, является ли слово формой какого-либо слова из словаря
+			    // Для этого проходим по словарю и проверяем все формы каждого слова
+			    let count = 0;
+			    for (const dictWord of dictionary) {
+			        if (count > 5000) break;
+			        count++;
+			        
+			        // Пропускаем слишком короткие или длинные слова
+			        if (dictWord.length < 2) continue;
+			        if (Math.abs(dictWord.length - lowerWord.length) > 4) continue;
+			        
+			        // Получаем все формы слова из словаря
+			        const allForms = declineByHeuristic(dictWord);
+			        if (allForms && allForms.includes(lowerWord)) {
+			            return true;
+			        }
+			    }
+			
+			    // 3. Проверка для слов с чередованием
+			    const alternations = [
+			        { from: 'г', to: 'ж' },
+			        { from: 'к', to: 'ч' },
+			        { from: 'х', to: 'ш' },
+			    ];
+			    for (const alt of alternations) {
+			        if (lowerWord.includes(alt.to)) {
+			            const possibleBase = lowerWord.replace(new RegExp(alt.to, 'g'), alt.from);
+			            if (dictionary.has(possibleBase)) return true;
+			            // Проверяем формы возможной основы
+			            const forms = declineByHeuristic(possibleBase);
+			            if (forms && forms.includes(lowerWord)) return true;
+			        }
+			        if (lowerWord.includes(alt.from)) {
+			            const possibleBase = lowerWord.replace(new RegExp(alt.from, 'g'), alt.to);
+			            if (dictionary.has(possibleBase)) return true;
+			            const forms = declineByHeuristic(possibleBase);
+			            if (forms && forms.includes(lowerWord)) return true;
+			        }
+			    }
+			
+			    // 4. Проверка для прилагательных во множественном числе
+			    const adjPluralEndings = ['ые', 'ие', 'ых', 'им', 'ими'];
+			    for (const ending of adjPluralEndings) {
+			        if (lowerWord.endsWith(ending)) {
+			            const base = lowerWord.slice(0, -ending.length);
+			            const possibleForms = [
+			                base + 'ый', base + 'ой', base + 'ий',
+			                base + 'ая', base + 'яя', base + 'ое', base + 'ее'
+			            ];
+			            for (const form of possibleForms) {
+			                if (dictionary.has(form)) return true;
+			            }
+			        }
+			    }
+			
+			    // 5. Проверка для кратких прилагательных
+			    if (lowerWord.endsWith('ив') || lowerWord.endsWith('ов') || lowerWord.endsWith('ев')) {
+			        const fullForm = lowerWord + 'ый';
+			        if (dictionary.has(fullForm)) return true;
+			    }
+			    if (lowerWord.endsWith('ш')) {
+			        const fullForm = lowerWord + 'ий';
+			        if (dictionary.has(fullForm)) return true;
+			    }
+			    if (lowerWord.endsWith('н')) {
+			        const fullForm = lowerWord + 'ый';
+			        if (dictionary.has(fullForm)) return true;
+			    }
+			
+			    // 6. Проверка через удаление падежных окончаний (прямая проверка основы)
+			    const endings = ['а', 'я', 'у', 'ю', 'ом', 'ем', 'ой', 'ей', 'е', 'ы', 'и', 'ов', 'ев', 'ам', 'ям', 'ами', 'ями', 'ах', 'ях'];
+			    for (const ending of endings) {
+			        if (lowerWord.endsWith(ending)) {
+			            const baseForm = lowerWord.slice(0, -ending.length);
+			            if (baseForm.length > 1 && dictionary.has(baseForm)) {
+			                return true;
+			            }
+			            // Проверяем, не является ли основа формой другого слова
+			            for (const dictWord of dictionary) {
+			                if (Math.abs(dictWord.length - baseForm.length) > 2) continue;
+			                const forms = declineByHeuristic(dictWord);
+			                if (forms && forms.includes(baseForm)) {
+			                    return true;
+			                }
+			            }
+			        }
+			    }
+			
+			    return false;
 			}
 
 
