@@ -39,7 +39,7 @@
 
         /* ===== КНОПКИ ===== */
 
-          .btn {
+        .btn {
             display: inline-block;
             align-items: center;
             justify-content: center;
@@ -282,6 +282,10 @@
             border-radius: 4px;
             padding: 20px 22px 18px;
             margin-top: 6px;
+            /* Убираем фиксированную высоту */
+            min-height: 100px;
+            /* Добавляем автоматическую высоту */
+            height: auto;
         }
 
         .result-header {
@@ -309,12 +313,15 @@
         .diff-container {
             background: #fff;
             padding: 0;
-            min-height: 100px;
+            min-height: 50px;
             font-family: 'SFMono-Regular', 'Menlo', 'Cascadia Code', 'Consolas', monospace;
             font-size: 14px;
             line-height: 1.8;
             white-space: pre-wrap;
             word-break: break-word;
+            /* Убираем максимальную высоту */
+            max-height: none;
+            overflow-y: visible;
         }
 
         .diff-container .diff-line {
@@ -758,4 +765,4 @@
         })();
     </script>
 </body>
-</html> 
+</html>
