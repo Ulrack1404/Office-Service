@@ -1,0 +1,843 @@
+<!-- Office-Service/Password-generator/index.html -->
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <link rel="icon" type="image/png" href="fav.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор паролей</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: white;
+            min-height: 100vh;
+            padding: 0;
+            color: #212529;
+        }
+
+        .app-card {
+            max-width: 100%;
+            width: 100%;
+            background: white;
+            padding: 0;
+        }
+
+        h1 {
+            font-weight: 500;
+            font-size: 28px;
+            color: #212529;
+            margin-bottom: 24px;
+            padding: 0 4px;
+        }
+
+        /* ===== КНОПКИ ===== */
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 400;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            padding: 8px 20px;
+            font-size: 16px;
+            line-height: 1.5;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            user-select: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn img {
+            display: inline-block;
+            height: 18px;
+            width: 18px;
+            flex-shrink: 0;
+            vertical-align: middle;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0069d9;
+            border-color: #0062cc;
+        }
+
+        .btn-primary:focus:not(:disabled) {
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5);
+        }
+
+        .btn-outline-secondary {
+            color: #212529;
+            background-color: transparent;
+            border-color: #ced4da;
+        }
+
+        .btn-outline-secondary:hover:not(:disabled) {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .text-box {
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 16px 18px 18px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .text-box:focus-within {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        .text-box label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+            font-size: 15px;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .text-box label .right-label {
+            color: #2b8c5e;
+        }
+
+        .text-box label span {
+            background: #e9ecef;
+            padding: 2px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #495057;
+            font-weight: 400;
+        }
+
+        /* ===== НАСТРОЙКИ ===== */
+
+        .settings-box {
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 16px 18px 18px;
+            margin-bottom: 20px;
+        }
+
+        .settings-box .settings-title {
+            font-weight: 500;
+            font-size: 15px;
+            color: #495057;
+            margin-bottom: 14px;
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+
+        .range-row label {
+            font-size: 15px;
+            color: #495057;
+            min-width: 150px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            min-width: 160px;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e9ecef;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+            accent-color: #007bff;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #007bff;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #0069d9;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #007bff;
+            border: 2px solid #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        input[type="range"]:focus {
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+            border-radius: 3px;
+        }
+
+        .range-value {
+            background: #e9ecef;
+            padding: 2px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #495057;
+            font-weight: 400;
+            min-width: 56px;
+            text-align: center;
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px 24px;
+            margin-top: 16px;
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            color: #495057;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #007bff;
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .checkbox-wrapper input[type="checkbox"]:focus {
+            outline: 2px solid #80bdff;
+            outline-offset: 2px;
+        }
+
+        .action-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px 20px;
+            margin: 8px 0 20px;
+        }
+
+        .action-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-generate {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 400;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+            padding: 10px 24px;
+            font-size: 16px;
+            line-height: 1.5;
+            border-radius: 4px;
+            color: #fff;
+            background-color: #007bff;
+            border: 1px solid #007bff;
+            transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            user-select: none;
+            min-width: 160px;
+        }
+
+        .btn-generate:hover:not(:disabled) {
+            background-color: #0069d9;
+            border-color: #0062cc;
+        }
+
+        .btn-generate:focus:not(:disabled) {
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.5);
+        }
+
+        .btn-generate:active:not(:disabled) {
+            background-color: #0062cc;
+            border-color: #005cbf;
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .stats {
+            font-size: 15px;
+            color: #495057;
+            background: #e9ecef;
+            padding: 6px 18px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        /* ===== РЕЗУЛЬТАТ ===== */
+
+        .result-area {
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 20px 22px 18px;
+            margin-top: 6px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .result-header h3 {
+            font-weight: 500;
+            font-size: 17px;
+            color: #212529;
+            letter-spacing: -0.2px;
+        }
+
+        .result-header .badge {
+            background: #e9ecef;
+            padding: 4px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .password-output {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 14px 16px;
+            font-family: 'SFMono-Regular', 'Menlo', 'Cascadia Code', 'Consolas', monospace;
+            font-size: 20px;
+            line-height: 1.5;
+            word-break: break-all;
+            color: #212529;
+            min-height: 56px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .password-output:focus-within {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        .password-output .password-text {
+            flex: 1;
+            min-width: 0;
+            user-select: all;
+        }
+
+        .password-output .empty-hint {
+            color: #6c757d;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .copy-btn {
+            flex-shrink: 0;
+        }
+
+        .strength-bar {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .strength-label {
+            font-size: 13px;
+            color: #6c757d;
+            white-space: nowrap;
+        }
+
+        .strength-track {
+            flex: 1;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            background: #007bff;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .empty-hint {
+            color: #6c757d;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .progress-bar {
+            display: none;
+            width: 100%;
+            height: 4px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-bar .progress-fill {
+            height: 100%;
+            background: #007bff;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        @media (max-width: 760px) {
+            body { padding: 12px; }
+            .editor-grid { grid-template-columns: 1fr; gap: 16px; }
+            .action-bar { flex-direction: column; align-items: stretch; }
+            .action-bar-left { flex-direction: column; align-items: stretch; }
+            .btn-generate { width: 100%; justify-content: center; }
+            .stats { text-align: center; white-space: normal; }
+            .result-area { padding: 16px; }
+            .range-row label { min-width: unset; }
+            .password-output { font-size: 17px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-card">
+        <h1>Генератор паролей</h1>
+
+        <div class="settings-box">
+            <div class="settings-title">Длина пароля</div>
+            <div class="range-row">
+                <label for="lengthRange">Количество символов</label>
+                <input type="range" id="lengthRange" min="4" max="64" value="16" step="1">
+                <span class="range-value" id="lengthValue">16</span>
+            </div>
+
+            <div class="checkbox-grid">
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="useUppercase" checked>
+                    Заглавные буквы (A–Z)
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="useLowercase" checked>
+                    Строчные буквы (a–z)
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="useDigits" checked>
+                    Цифры (0–9)
+                </label>
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="useSymbols" checked>
+                    Символы (!@#$%^&*…)
+                </label>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <div class="action-bar-left">
+                <button id="generateBtn" class="btn-generate">
+                    <span class="btn-text">Сгенерировать</span>
+                </button>
+                <button class="btn btn-outline-secondary" id="clearBtn">
+                    <img src="/img/clear.png" alt=""> Очистить
+                </button>
+            </div>
+            <div class="stats" id="statsDisplay">Ожидание генерации</div>
+        </div>
+
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="result-area">
+            <div class="result-header">
+                <h3>Сгенерированный пароль</h3>
+                <span class="badge" id="lengthBadge">16 символов</span>
+            </div>
+
+            <div class="password-output" id="passwordOutput">
+                <span class="password-text" id="passwordText">
+                    <span class="empty-hint">Нажмите «Сгенерировать», чтобы получить пароль</span>
+                </span>
+                <button class="btn btn-primary copy-btn" id="copyBtn" disabled>Копировать</button>
+            </div>
+
+            <div class="strength-bar">
+                <span class="strength-label">Надёжность:</span>
+                <div class="strength-track">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <span class="strength-label" id="strengthLabel">—</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ============================================================
+            // НАБОРЫ СИМВОЛОВ (только латиница)
+            // ============================================================
+            const CHARSETS = {
+                uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                lowercase: 'abcdefghijklmnopqrstuvwxyz',
+                digits: '0123456789',
+                symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+            };
+
+            // ============================================================
+            // ЭЛЕМЕНТЫ
+            // ============================================================
+            const lengthRange = document.getElementById('lengthRange');
+            const lengthValue = document.getElementById('lengthValue');
+            const lengthBadge = document.getElementById('lengthBadge');
+            const useUppercase = document.getElementById('useUppercase');
+            const useLowercase = document.getElementById('useLowercase');
+            const useDigits = document.getElementById('useDigits');
+            const useSymbols = document.getElementById('useSymbols');
+            const generateBtn = document.getElementById('generateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const passwordText = document.getElementById('passwordText');
+            const passwordOutput = document.getElementById('passwordOutput');
+            const statsDisplay = document.getElementById('statsDisplay');
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthLabel = document.getElementById('strengthLabel');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+
+            let currentPassword = '';
+
+            // ============================================================
+            // КРИПТОСТОЙКИЙ ГЕНЕРАТОР
+            // ============================================================
+            function secureRandomInt(max) {
+                // max — не включается; возвращает целое [0, max)
+                if (max <= 0) return 0;
+                if (window.crypto && window.crypto.getRandomValues) {
+                    // Отбрасываем значения, попадающие в «хвост»,
+                    // чтобы распределение было равномерным
+                    const range = 256 - (256 % max);
+                    const buf = new Uint8Array(1);
+                    while (true) {
+                        window.crypto.getRandomValues(buf);
+                        if (buf[0] < range) {
+                            return buf[0] % max;
+                        }
+                    }
+                }
+                // Fallback
+                return Math.floor(Math.random() * max);
+            }
+
+            /**
+             * Генерирует пароль заданной длины из выбранных наборов.
+             * Гарантирует хотя бы по одному символу из каждого выбранного набора.
+             * @param {number} length
+             * @param {string[]} pools — массив строк-наборов
+             * @returns {string}
+             */
+            function generatePassword(length, pools) {
+                const allChars = pools.join('');
+                if (allChars.length === 0) return '';
+
+                // Берём хотя бы по одному символу из каждого набора
+                const required = pools.map(pool => pool[secureRandomInt(pool.length)]);
+
+                // Остальные символы — из объединённого набора
+                const restLength = Math.max(0, length - required.length);
+                const rest = [];
+                for (let i = 0; i < restLength; i++) {
+                    rest.push(allChars[secureRandomInt(allChars.length)]);
+                }
+
+                // Перемешиваем Фишером–Йетсом
+                const chars = required.concat(rest);
+                for (let i = chars.length - 1; i > 0; i--) {
+                    const j = secureRandomInt(i + 1);
+                    const tmp = chars[i];
+                    chars[i] = chars[j];
+                    chars[j] = tmp;
+                }
+
+                return chars.join('');
+            }
+
+            // ============================================================
+            // ОЦЕНКА НАДЁЖНОСТИ
+            // ============================================================
+            function estimateStrength(password, pools) {
+                if (!password) {
+                    return { percent: 0, label: '—', color: '#e9ecef' };
+                }
+
+                const poolSize = pools.join('').length;
+                const entropy = password.length * Math.log2(poolSize || 1);
+
+                let percent;
+                let label;
+                let color;
+
+                if (entropy < 40) {
+                    percent = 25;
+                    label = 'слабый';
+                    color = '#dc3545';
+                } else if (entropy < 60) {
+                    percent = 50;
+                    label = 'средний';
+                    color = '#ffc107';
+                } else if (entropy < 90) {
+                    percent = 75;
+                    label = 'хороший';
+                    color = '#28a745';
+                } else {
+                    percent = 100;
+                    label = 'отличный';
+                    color = '#28a745';
+                }
+
+                return { percent, label, color };
+            }
+
+            function updateStrength(password, pools) {
+                const s = estimateStrength(password, pools);
+                strengthFill.style.width = s.percent + '%';
+                strengthFill.style.backgroundColor = s.color;
+                strengthLabel.textContent = s.label;
+            }
+
+            // ============================================================
+            // СОСТОЯНИЕ / ВАЛИДАЦИЯ
+            // ============================================================
+            function getSelectedPools() {
+                const pools = [];
+                if (useUppercase.checked) pools.push(CHARSETS.uppercase);
+                if (useLowercase.checked) pools.push(CHARSETS.lowercase);
+                if (useDigits.checked) pools.push(CHARSETS.digits);
+                if (useSymbols.checked) pools.push(CHARSETS.symbols);
+                return pools;
+            }
+
+            function updateUIState() {
+                const length = parseInt(lengthRange.value, 10);
+                lengthValue.textContent = length;
+                lengthBadge.textContent = length + ' символов';
+
+                const pools = getSelectedPools();
+                const noPools = pools.length === 0;
+
+                // Нельзя сгенерировать, если не выбран ни один набор
+                // или если длина меньше количества выбранных наборов
+                // (нужно хотя бы по одному символу из каждого)
+                generateBtn.disabled = noPools || length < pools.length;
+
+                if (noPools) {
+                    statsDisplay.textContent = 'Выберите хотя бы один набор символов';
+                } else if (length < pools.length) {
+                    statsDisplay.textContent = 'Длина меньше количества наборов';
+                } else if (statsDisplay.textContent.startsWith('Выберите') ||
+                           statsDisplay.textContent.startsWith('Длина меньше')) {
+                    statsDisplay.textContent = 'Ожидание генерации';
+                }
+            }
+
+            lengthRange.addEventListener('input', updateUIState);
+            [useUppercase, useLowercase, useDigits, useSymbols].forEach(cb => {
+                cb.addEventListener('change', updateUIState);
+            });
+
+            // ============================================================
+            // ГЕНЕРАЦИЯ
+            // ============================================================
+            function performGenerate() {
+                const length = parseInt(lengthRange.value, 10);
+                const pools = getSelectedPools();
+
+                if (pools.length === 0) {
+                    statsDisplay.textContent = 'Выберите хотя бы один набор символов';
+                    return;
+                }
+                if (length < pools.length) {
+                    statsDisplay.textContent = 'Длина меньше количества наборов';
+                    return;
+                }
+
+                progressBar.classList.add('active');
+                progressFill.style.width = '0%';
+
+                setTimeout(() => {
+                    try {
+                        progressFill.style.width = '60%';
+
+                        const password = generatePassword(length, pools);
+                        currentPassword = password;
+
+                        passwordText.textContent = password;
+                        copyBtn.disabled = false;
+
+                        updateStrength(password, pools);
+
+                        const poolSize = pools.join('').length;
+                        const entropy = Math.round(password.length * Math.log2(poolSize));
+                        statsDisplay.textContent =
+                            `Готово · набор ${poolSize} симв. · энтропия ~${entropy} бит`;
+
+                        progressFill.style.width = '100%';
+                    } catch (e) {
+                        console.error(e);
+                        statsDisplay.textContent = 'Ошибка генерации';
+                        passwordText.innerHTML =
+                            '<span class="empty-hint">Не удалось сгенерировать пароль</span>';
+                    } finally {
+                        setTimeout(() => {
+                            progressBar.classList.remove('active');
+                            progressFill.style.width = '0%';
+                        }, 500);
+                    }
+                }, 100);
+            }
+
+            // ============================================================
+            // ОЧИСТКА
+            // ============================================================
+            function clearAll() {
+                currentPassword = '';
+                passwordText.innerHTML =
+                    '<span class="empty-hint">Нажмите «Сгенерировать», чтобы получить пароль</span>';
+                copyBtn.disabled = true;
+                statsDisplay.textContent = 'Ожидание генерации';
+                strengthFill.style.width = '0%';
+                strengthFill.style.backgroundColor = '#e9ecef';
+                strengthLabel.textContent = '—';
+                updateUIState();
+            }
+
+            // ============================================================
+            // КОПИРОВАНИЕ
+            // ============================================================
+            function copyPassword() {
+                if (!currentPassword) {
+                    statsDisplay.textContent = 'Нечего копировать';
+                    return;
+                }
+
+                const done = () => {
+                    const prev = statsDisplay.textContent;
+                    statsDisplay.textContent = '✅ Пароль скопирован в буфер обмена';
+                    setTimeout(() => { statsDisplay.textContent = prev; }, 1500);
+                };
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(currentPassword).then(done).catch(() => {
+                        fallbackCopy();
+                        done();
+                    });
+                } else {
+                    fallbackCopy();
+                    done();
+                }
+            }
+
+            function fallbackCopy() {
+                const ta = document.createElement('textarea');
+                ta.value = currentPassword;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } catch (e) {
+                    console.warn('Не удалось скопировать:', e);
+                }
+                document.body.removeChild(ta);
+            }
+
+            // ============================================================
+            // ОБРАБОТЧИКИ
+            // ============================================================
+            generateBtn.addEventListener('click', performGenerate);
+            clearBtn.addEventListener('click', clearAll);
+            copyBtn.addEventListener('click', copyPassword);
+
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    performGenerate();
+                }
+            });
+
+            // ============================================================
+            // ИНИЦИАЛИЗАЦИЯ
+            // ============================================================
+            updateUIState();
+            strengthFill.style.width = '0%';
+            strengthLabel.textContent = '—';
+        })();
+    </script>
+</body>
+</html>
