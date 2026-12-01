@@ -139,6 +139,21 @@
             font-size: 15px;
             color: #495057;
             min-width: 150px;
+            flex-shrink: 0;
+        }
+
+        /* Обёртка ползунка + шкала */
+        .range-wrap {
+            flex: 1;
+            min-width: 160px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .range-wrap input[type="range"] {
+            width: 100%;
+            flex: none;
         }
 
         input[type="range"] {
@@ -186,15 +201,51 @@
             border-radius: 3px;
         }
 
+        /* Шкала с числами */
+        .range-scale {
+            position: relative;
+            height: 22px;
+            margin: 0 10px; /* компенсирует половину ширины бегунка */
+        }
+
+        .range-scale .tick {
+            position: absolute;
+            top: 0;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            pointer-events: none;
+        }
+
+        .range-scale .tick::before {
+            content: '';
+            display: block;
+            width: 1px;
+            height: 6px;
+            background: #adb5bd;
+        }
+
+        .range-scale .tick span {
+            font-size: 11px;
+            color: #6c757d;
+            line-height: 1;
+            font-family: 'SFMono-Regular', 'Menlo', 'Cascadia Code', 'Consolas', monospace;
+        }
+
         .range-value {
-            background: #e9ecef;
-            padding: 2px 12px;
+            background: #007bff;
+            color: #ffffff;
+            padding: 6px 16px;
             border-radius: 4px;
-            font-size: 13px;
-            color: #495057;
-            font-weight: 400;
-            min-width: 56px;
+            font-size: 16px;
+            font-weight: 700;
+            min-width: 64px;
             text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
+            letter-spacing: 0.5px;
+            transition: background-color 0.15s ease-in-out;
         }
 
         .checkbox-grid {
@@ -310,7 +361,7 @@
         }
 
         .strength-bar {
-            margin-top: 14px;
+            padding: 0 28px 18px;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -387,6 +438,11 @@
 
             .range-row label {
                 min-width: unset;
+                width: 100%;
+            }
+
+            .range-value {
+                align-self: flex-end;
             }
 
             .output-body {
@@ -402,6 +458,10 @@
             .output-header-left {
                 justify-content: space-between;
             }
+
+            .strength-bar {
+                padding: 0 18px 16px;
+            }
         }
     </style>
 </head>
@@ -414,7 +474,12 @@
             <div class="settings-title">Длина пароля</div>
             <div class="range-row">
                 <label for="lengthRange">Количество символов</label>
-                <input type="range" id="lengthRange" min="4" max="64" value="16" step="1">
+                <div class="range-wrap">
+                    <input type="range" id="lengthRange" min="4" max="64" value="16" step="1">
+                    <div class="range-scale" id="rangeScale">
+                        <!-- подписи строятся скриптом -->
+                    </div>
+                </div>
                 <span class="range-value" id="lengthValue">16</span>
             </div>
 
@@ -456,7 +521,7 @@
             </div>
             <div class="output-body" id="passwordOutput"></div>
 
-            <div class="strength-bar" style="padding: 0 28px 18px;">
+            <div class="strength-bar">
                 <span class="strength-label">Надёжность:</span>
                 <div class="strength-track">
                     <div class="strength-fill" id="strengthFill"></div>
@@ -487,6 +552,7 @@
             // ============================================================
             const lengthRange = document.getElementById('lengthRange');
             const lengthValue = document.getElementById('lengthValue');
+            const rangeScale = document.getElementById('rangeScale');
             const useUppercase = document.getElementById('useUppercase');
             const useLowercase = document.getElementById('useLowercase');
             const useDigits = document.getElementById('useDigits');
@@ -502,6 +568,26 @@
             const toast = document.getElementById('toast');
 
             let currentPassword = '';
+
+            // ============================================================
+            // ШКАЛА ПОД ПОЛЗУНКОМ
+            // ============================================================
+            function buildScale() {
+                const min = parseInt(lengthRange.min, 10);
+                const max = parseInt(lengthRange.max, 10);
+                const steps = 5; // 6 меток: 4, 16, 28, 40, 52, 64
+                rangeScale.innerHTML = '';
+                for (let i = 0; i <= steps; i++) {
+                    const value = Math.round(min + (max - min) * (i / steps));
+                    const percent = ((value - min) / (max - min)) * 100;
+                    const tick = document.createElement('div');
+                    tick.className = 'tick';
+                    tick.style.left = percent + '%';
+                    tick.innerHTML = '<span>' + value + '</span>';
+                    rangeScale.appendChild(tick);
+                }
+            }
+            buildScale();
 
             // ============================================================
             // КРИПТОСТОЙКИЙ ГЕНЕРАТОР
@@ -625,7 +711,7 @@
             });
 
             // ============================================================
-            // TOAST (как в normalize-text)
+            // TOAST
             // ============================================================
             function showToast(message) {
                 toast.textContent = message;
@@ -683,7 +769,7 @@
             }
 
             // ============================================================
-            // КОПИРОВАНИЕ (как в normalize-text)
+            // КОПИРОВАНИЕ
             // ============================================================
             function handleCopy() {
                 if (!currentPassword) {
